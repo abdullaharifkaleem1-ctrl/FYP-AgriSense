@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: agrisense-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: AGRI_DEV_MODE
+        value: "true"      # demo only: prints reset codes in Render logs. Remove once SMTP works.
+      - key: GOOGLE_CLIENT_ID
+        sync: false        # enter in Render dashboard
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
