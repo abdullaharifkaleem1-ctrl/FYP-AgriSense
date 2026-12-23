@@ -23,6 +23,7 @@ class AuthResult {
 /// Endpoints expected from your backend:
 ///   POST /api/auth/register  {name,email,password} -> {token,user}
 ///   POST /api/auth/login     {email,password}                   -> {token,user}
+///   POST /api/auth/google    {id_token}                         -> {token,user}
 ///   POST /api/auth/forgot    {email}                            -> {message}
 ///   POST /api/auth/reset     {email,code,new_password}          -> {message}
 ///   POST /api/auth/logout    (Authorization: Bearer token)      -> {message}
@@ -44,11 +45,7 @@ class ApiService {
       if (_mockUsers.containsKey(key)) {
         throw ApiException('This email is already registered');
       }
-      _mockUsers[key] = {
-        'name': name,
-        'email': key,
-        'password': password,
-      };
+      _mockUsers[key] = {'name': name, 'email': key, 'password': password};
       return AuthResult('mock-token-$key', _publicUser(_mockUsers[key]!));
     }
     final data = await _post('/api/auth/register', {
@@ -68,8 +65,20 @@ class ApiService {
       }
       return AuthResult('mock-token-${u['email']}', _publicUser(u));
     }
-    final data = await _post(
-        '/api/auth/login', {'email': email.trim(), 'password': password});
+    final data = await _post('/api/auth/login', {
+      'email': email.trim(),
+      'password': password,
+    });
+    return _toResult(data);
+  }
+
+  Future<AuthResult> loginWithGoogle(String idToken) async {
+    if (AppConfig.useMock) {
+      throw ApiException(
+        'Google sign-in requires the live backend. Set useMock=false.',
+      );
+    }
+    final data = await _post('/api/auth/google', {'id_token': idToken});
     return _toResult(data);
   }
 
@@ -84,17 +93,25 @@ class ApiService {
     await _post('/api/auth/forgot', {'email': email.trim()});
   }
 
-  Future<void> resetPassword(String email, String code, String newPassword) async {
+  Future<void> resetPassword(
+    String email,
+    String code,
+    String newPassword,
+  ) async {
     if (AppConfig.useMock) {
       await _delay();
       final u = _mockUsers[email.trim().toLowerCase()];
       if (u == null) throw ApiException('No account found with this email');
-      if (code.trim() != mockResetCode) throw ApiException('Invalid or expired code');
+      if (code.trim() != mockResetCode)
+        throw ApiException('Invalid or expired code');
       u['password'] = newPassword;
       return;
     }
-    await _post('/api/auth/reset',
-        {'email': email.trim(), 'code': code.trim(), 'new_password': newPassword});
+    await _post('/api/auth/reset', {
+      'email': email.trim(),
+      'code': code.trim(),
+      'new_password': newPassword,
+    });
   }
 
   Future<void> logout(String? token) async {
@@ -110,17 +127,20 @@ class ApiService {
   Future<void> _delay() => Future.delayed(const Duration(milliseconds: 600));
 
   Map<String, dynamic> _publicUser(Map<String, dynamic> u) => {
-        'name': u['name'],
-        'email': u['email'],
-      };
+    'name': u['name'],
+    'email': u['email'],
+  };
 
   AuthResult _toResult(Map<String, dynamic> data) => AuthResult(
-        data['token'] as String,
-        Map<String, dynamic>.from(data['user'] as Map),
-      );
+    data['token'] as String,
+    Map<String, dynamic>.from(data['user'] as Map),
+  );
 
-  Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> body,
-      {String? token}) async {
+  Future<Map<String, dynamic>> _post(
+    String path,
+    Map<String, dynamic> body, {
+    String? token,
+  }) async {
     http.Response res;
     try {
       res = await http
@@ -135,8 +155,11 @@ class ApiService {
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
       throw ApiException('Server took too long to respond');
-    } catch (_) {
-      throw ApiException('Cannot reach the server. Check your connection.');
+    } catch (e) {
+      throw ApiException(
+        'Cannot reach the server at ${AppConfig.baseUrl}. Make sure the backend is running '
+        '(uvicorn main:app --host 0.0.0.0 --port 8000) and the address is correct. ($e)',
+      );
     }
     Map<String, dynamic> data = {};
     try {
@@ -145,6 +168,8 @@ class ApiService {
     } catch (_) {}
     if (res.statusCode >= 200 && res.statusCode < 300) return data;
     final detail = data['detail'] ?? data['message'];
-    throw ApiException(detail is String ? detail : 'Something went wrong (${res.statusCode})');
+    throw ApiException(
+      detail is String ? detail : 'Something went wrong (${res.statusCode})',
+    );
   }
 }

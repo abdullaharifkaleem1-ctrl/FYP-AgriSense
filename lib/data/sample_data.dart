@@ -1,31 +1,30 @@
 /// Demo data for guest mode. Matches the AgriSense scan result categories:
 /// Fresh, Good, Ripe, Overripe, Visible Defect.
-class ScanSample {
-  const ScanSample(this.produce, this.variety, this.condition, this.confidence, this.when, this.emoji);
-  final String produce, variety, condition, when, emoji;
-  final int confidence; // %
-}
-
 class InventorySample {
-  const InventorySample(this.produce, this.quantity, this.storage, this.daysLeft, this.emoji);
+  const InventorySample(
+    this.produce,
+    this.quantity,
+    this.storage,
+    this.daysLeft,
+    this.emoji,
+  );
   final String produce, quantity, storage, emoji;
   final int daysLeft;
 }
 
 class NutritionSample {
-  const NutritionSample(this.produce, this.emoji, this.calories, this.carbs, this.fibre, this.vitamin);
+  const NutritionSample(
+    this.produce,
+    this.emoji,
+    this.calories,
+    this.carbs,
+    this.fibre,
+    this.vitamin,
+  );
   final String produce, emoji, vitamin;
   final int calories; // kcal per 100 g
   final double carbs, fibre; // g per 100 g
 }
-
-const sampleScans = [
-  ScanSample('Tomato', 'Salad tomato', 'Fresh', 94, 'Today, 9:15 AM', '🍅'),
-  ScanSample('Mango', 'Chaunsa', 'Ripe', 88, 'Today, 8:40 AM', '🥭'),
-  ScanSample('Banana', 'Cavendish', 'Overripe', 91, 'Yesterday', '🍌'),
-  ScanSample('Apple', 'Kala Kulu', 'Good', 86, 'Yesterday', '🍎'),
-  ScanSample('Potato', 'Table potato', 'Visible Defect', 79, '2 days ago', '🥔'),
-];
 
 const sampleInventory = [
   InventorySample('Banana', '6 pieces', 'Counter', 1, '🍌'),

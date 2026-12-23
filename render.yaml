@@ -9,13 +9,11 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.9
-      - key: AGRI_DEV_MODE
-        value: "true"      # demo only: prints reset codes in Render logs. Remove once SMTP works.
-      - key: GOOGLE_CLIENT_ID
-        sync: false        # enter in Render dashboard
-      - key: SMTP_HOST
+        value: 3.12.7
+      - key: DATABASE_URL
         sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
       - key: SMTP_PORT
         value: "587"
       - key: SMTP_USERNAME
@@ -23,4 +21,6 @@ services:
       - key: SMTP_PASSWORD
         sync: false
       - key: SMTP_FROM
+        sync: false
+      - key: GOOGLE_CLIENT_ID
         sync: false

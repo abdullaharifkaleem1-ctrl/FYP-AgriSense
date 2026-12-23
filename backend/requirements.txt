@@ -3,3 +3,8 @@ uvicorn
 httpx
 google-auth
 requests
+psycopg2-binary
+python-multipart
+pillow
+numpy
+ai-edge-litert

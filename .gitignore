@@ -8,3 +8,6 @@ pubspec.lock
 local.properties
 __pycache__/
 *.db
+
+.venv/
+.env

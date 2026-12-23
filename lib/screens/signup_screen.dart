@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+
+import '../widgets/tr_text.dart';
+
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
 import '../theme.dart';
 import '../utils.dart';
 import '../widgets/glass.dart';
+import '../widgets/mango_peel_background.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -29,6 +33,27 @@ class _SignupScreenState extends State<SignupScreen> {
     _email.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  Future<void> _googleSignup() async {
+    if (_loading) return;
+    if (!_agree) {
+      showMsg(context, 'Please accept the Terms to continue');
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await AuthService.instance.loginWithGoogle();
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _submit() async {
@@ -59,16 +84,19 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: AuroraBackground(
-        tomatoTop: 105,
-        orangeBottom: 80,
+      body: MangoPeelBackground(
+        heroFraction: 0.3,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 28),
+                SizedBox(
+                  height:
+                      MangoPeelBackground.heroHeight(context, fraction: 0.3) -
+                      40,
+                ),
                 Row(
                   children: [
                     const LogoBadge(size: 58),
@@ -76,15 +104,41 @@ class _SignupScreenState extends State<SignupScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Create account',
-                            style: GoogleFonts.spaceGrotesk(fontSize: 24, fontWeight: FontWeight.w700)),
-                        const Text('Scan produce, track freshness, waste less',
-                            style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                        Text('Create account', style: AppText.display(24)),
+                        const Text(
+                          'Scan produce, track freshness, waste less',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.muted,
+                          ),
+                        ),
                       ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 20),
+                GlassButton(
+                  onPressed: _googleSignup,
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.g_mobiledata_rounded, size: 28),
+                      SizedBox(width: 8),
+                      Text(
+                        'Sign up with Google',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Center(
+                  child: Text(
+                    'or create an account with email',
+                    style: TextStyle(color: AppColors.muted),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 GlassCard(
                   child: Form(
                     key: _formKey,
@@ -96,8 +150,9 @@ class _SignupScreenState extends State<SignupScreen> {
                           hint: 'Your name',
                           icon: Icons.person_outline_rounded,
                           controller: _name,
-                          validator: (v) =>
-                              (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Enter your name'
+                              : null,
                         ),
                         GlassField(
                           label: 'Email',
@@ -123,14 +178,18 @@ class _SignupScreenState extends State<SignupScreen> {
                               value: _agree,
                               activeColor: AppColors.lime,
                               checkColor: const Color(0xFF032410),
-                              onChanged: (v) => setState(() => _agree = v ?? false),
+                              onChanged: (v) =>
+                                  setState(() => _agree = v ?? false),
                             ),
                             const Expanded(
                               child: Padding(
                                 padding: EdgeInsets.only(top: 12),
                                 child: Text(
                                   'I agree to the Terms and Privacy Policy',
-                                  style: TextStyle(fontSize: 13, color: AppColors.muted),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.muted,
+                                  ),
                                 ),
                               ),
                             ),
@@ -138,10 +197,20 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                         if (_error != null) ...[
                           const SizedBox(height: 6),
-                          Text(_error!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 13)),
+                          Text(
+                            _error!,
+                            style: const TextStyle(
+                              color: Color(0xFFFF8A80),
+                              fontSize: 13,
+                            ),
+                          ),
                         ],
                         const SizedBox(height: 10),
-                        GlowButton(label: 'Create account', loading: _loading, onPressed: _submit),
+                        GlowButton(
+                          label: 'Create account',
+                          loading: _loading,
+                          onPressed: _submit,
+                        ),
                       ],
                     ),
                   ),
@@ -149,12 +218,19 @@ class _SignupScreenState extends State<SignupScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Already have an account?',
-                        style: TextStyle(fontSize: 14, color: AppColors.muted)),
+                    const Text(
+                      'Already have an account?',
+                      style: TextStyle(fontSize: 14, color: AppColors.muted),
+                    ),
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Log in',
-                          style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF9BEF5A))),
+                      child: const Text(
+                        'Log in',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF9BEF5A),
+                        ),
+                      ),
                     ),
                   ],
                 ),

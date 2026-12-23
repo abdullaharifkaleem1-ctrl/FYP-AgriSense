@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+
+import 'widgets/tr_text.dart';
 
 void showMsg(BuildContext context, String msg) {
   ScaffoldMessenger.of(context)
