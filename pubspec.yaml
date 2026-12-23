@@ -1,7 +1,7 @@
 name: agrisense
 description: AgriSense AI Flutter app
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.2+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -12,6 +12,11 @@ dependencies:
   google_fonts: ^6.2.1
   http: ^1.2.2
   shared_preferences: ^2.3.2
+  image_picker: ^1.1.2
+  google_sign_in: ^6.2.2
+  flutter_displaymode: ^0.6.0   # unlocks 90/120 Hz on Android
+  tflite_flutter: ^0.11.0       # runs the freshness model on the phone
+  image: ^4.2.0                 # resizes photos for the model
 
 dev_dependencies:
   flutter_test:
@@ -20,3 +25,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/agrisense_freshness.tflite
+    - assets/agrisense_produce.tflite
+    - assets/agrisense_produce_labels.txt
