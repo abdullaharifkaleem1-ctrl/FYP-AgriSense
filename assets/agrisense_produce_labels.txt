@@ -1,0 +1,71 @@
+Apple
+Apricot
+Asparagus
+Avocado
+Banana
+Beans
+Beetroot
+Blackberry
+Blueberry
+Cabbage
+Cactus Fruit
+Capsicum
+Carrot
+Cashew
+Cauliflower
+Celery
+Cherry
+Chestnut
+Coconut
+Corn
+Cucumber
+Custard Apple
+Dates
+Dragon Fruit
+Eggplant
+Fig
+Garlic
+Ginger
+Gooseberry
+Grape
+Grapefruit
+Guava
+Kiwi
+Kohlrabi
+Kumquat
+Leek
+Lemon
+Lime
+Lychee
+Mango
+Mangosteen
+Melon
+Mulberry
+Mushroom
+Nuts
+Onion
+Orange
+Papaya
+Passion Fruit
+Peach
+Pear
+Pepino
+Persimmon
+Physalis
+Pineapple
+Plum
+Pomegranate
+Potato
+Quince
+Rambutan
+Raspberry
+Redcurrant
+Salak
+Star Fruit
+Strawberry
+Sweet Potato
+Tamarillo
+Tomato
+Watermelon
+Zucchini
+not_produce
