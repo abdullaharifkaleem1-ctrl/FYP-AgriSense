@@ -408,7 +408,7 @@ class _ResultCard extends StatelessWidget {
                   Text(r.label, style: AppText.display(30, color: color)),
                   const SizedBox(height: 4),
                   Text(
-                    '${top.toStringAsFixed(1)}% confident',
+                    '${top.toStringAsFixed(1)}% - ${top >= 80 ? 'High' : top >= 50 ? 'Medium' : 'Low'} confidence',
                     style: AppText.body(
                       13,
                       weight: FontWeight.w600,
