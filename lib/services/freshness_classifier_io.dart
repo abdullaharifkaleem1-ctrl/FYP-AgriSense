@@ -86,6 +86,12 @@ class FreshnessClassifier {
   static const _produceAsset = 'assets/agrisense_produce.tflite';
   static const _produceLabelsAsset = 'assets/agrisense_produce_labels.txt';
 
+  // Minimum percent the top produce class needs before we show any result.
+  // Starting value, tune it with real photos (see backend/main.py).
+  static const _minProduceConfidence = 50.0;
+  // Minimum gap (percentage points) between the top two classes.
+  static const _minProduceMargin = 20.0;
+
   Interpreter? _interpreter;
   Interpreter? _produceInterpreter;
   List<String> _produceLabels = const [];
@@ -169,10 +175,18 @@ class FreshnessClassifier {
     final ident = _identify(input);
     String? topProduce;
     if (ident != null) {
-      topProduce = ident.entries
-          .reduce((a, b) => a.value >= b.value ? a : b)
-          .key;
-      if (isNotProduceLabel(topProduce)) throw NotProduceException();
+      final top = ident.entries.reduce((a, b) => a.value >= b.value ? a : b);
+      final scores = ident.values.toList()..sort((a, b) => b.compareTo(a));
+      final margin = scores[0] - scores[1];
+      // Reject when the model says "not produce", is not confident enough,
+      // or cannot choose between two classes. Otherwise random photos get a
+      // random name and a freshness score.
+      if (isNotProduceLabel(top.key) ||
+          top.value < _minProduceConfidence ||
+          margin < _minProduceMargin) {
+        throw NotProduceException();
+      }
+      topProduce = top.key;
       ident.removeWhere((name, _) => isNotProduceLabel(name));
     }
     return FreshnessResult(
