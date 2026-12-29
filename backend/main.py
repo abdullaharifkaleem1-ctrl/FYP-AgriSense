@@ -341,6 +341,8 @@ def _get_interpreter():
 
 _produce_interp = None
 _produce_labels = []
+_MIN_PRODUCE_CONFIDENCE = 50.0  # percent; starting value, tune with real photos
+_MIN_PRODUCE_MARGIN = 20.0      # percentage points between top two classes
 
 
 def _get_produce_interpreter():
@@ -404,7 +406,11 @@ async def scan_freshness(file: UploadFile = File(...)):
     if ident and "label" in ident:
         def is_other(n):
             return n.lower().replace(" ", "_").replace("-", "_") == "not_produce"
-        if is_other(ident["label"]):
+        # Reject "not produce", a low top score, or two classes too close to call.
+        # Must match the constants in lib/services/freshness_classifier_io.dart.
+        scores = sorted(ident["confidence"].values(), reverse=True)
+        if (is_other(ident["label"]) or scores[0] < _MIN_PRODUCE_CONFIDENCE
+                or scores[0] - scores[1] < _MIN_PRODUCE_MARGIN):
             raise HTTPException(422, "not_produce")
         ident["confidence"] = {n: v for n, v in ident["confidence"].items() if not is_other(n)}
     if ident and "error" in ident:
