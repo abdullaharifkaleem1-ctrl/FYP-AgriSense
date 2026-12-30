@@ -98,6 +98,7 @@ class _Shell extends StatelessWidget {
 
 /// Returns true when the person accepts. With [readOnly] it is just an info
 /// sheet with a single "Got it" button.
+// SPRINT2-11: safety popup shown before scanning.
 Future<bool?> showScanConsent(BuildContext context, {bool readOnly = false}) =>
     _showCentered<bool>(
       context,

@@ -101,6 +101,7 @@ void _checkSharpness(img.Image im) {
 }
 
 /// Runs the AgriSense freshness model on the phone (no server needed).
+// SPRINT2-9: tells the freshness of the produce.
 class FreshnessClassifier {
   static const _modelAsset = 'assets/agrisense_freshness.tflite';
   static const _labels = ['Fresh', 'Semi-fresh', 'Rotten'];
