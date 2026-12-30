@@ -38,6 +38,9 @@ class FreshnessClassifier {
     final res = await http.Response.fromStream(
       await req.send().timeout(const Duration(seconds: 60)),
     );
+    if (res.statusCode == 422 && res.body.contains('blurry_photo')) {
+      throw BlurryPhotoException();
+    }
     if (res.statusCode == 422 && res.body.contains('not_produce')) {
       throw NotProduceException();
     }

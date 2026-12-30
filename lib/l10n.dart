@@ -25,6 +25,12 @@ String tr(String s) {
 }
 
 const _ur = <String, String>{
+  'This photo is too blurry. Hold the phone steady and try again.': 'تصویر بہت دھندلی ہے۔ فون کو ساکن رکھ کر دوبارہ کوشش کریں۔',
+  'Keep at room temperature, away from direct sunlight.': 'کمرے کے درجہ حرارت پر، دھوپ سے دور رکھیں۔',
+  'Ripen at room temperature, then keep in the fridge.': 'کمرے کے درجہ حرارت پر پکنے دیں، پھر فریج میں رکھیں۔',
+  'Keep in the fridge and use within a few days.': 'فریج میں رکھیں اور چند دن میں استعمال کریں۔',
+  'Keeps well in the fridge for a week or more.': 'فریج میں ایک ہفتہ یا زیادہ ٹھیک رہتا ہے۔',
+  'Keep in a cool, dry, dark place with good air flow.': 'ٹھنڈی، خشک، اندھیری اور ہوادار جگہ پر رکھیں۔',
   'Comparison Timeline': 'موازنہ ٹائم لائن',
   'No scans to compare yet.': 'موازنے کے لیے ابھی کوئی اسکین نہیں۔',
   'First scan': 'پہلا اسکین',

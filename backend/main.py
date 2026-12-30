@@ -322,6 +322,7 @@ def health():
 from fastapi import File, UploadFile
 
 _LABELS = ["Fresh", "Semi-fresh", "Rotten"]
+_MIN_SHARPNESS = 15.0  # same as minSharpness in lib/services/not_produce.dart
 _ROTTEN_BOOST = 1.0  # off since the model was retrained; same as the app
 _interp = None
 
@@ -384,7 +385,8 @@ async def scan_freshness(file: UploadFile = File(...)):
 
     data = await file.read()
     try:
-        im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB").resize((224, 224))
+        full = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+        im = full.resize((224, 224))
     except Exception:
         raise HTTPException(400, "Could not read this image")
     rgb = np.asarray(im, dtype=np.float32)
@@ -393,6 +395,12 @@ async def scan_freshness(file: UploadFile = File(...)):
     lit = (rgb.max(axis=2) > 60).mean()
     if lit < 0.10 or (rgb @ np.array([0.299, 0.587, 0.114])).var() < 100:
         raise HTTPException(422, "not_produce")
+    # Too blurry: variance of the Laplacian, on the same resize the phone uses.
+    grey = np.asarray(full.resize((224, 224), Image.NEAREST), dtype=np.float64) @ [0.299, 0.587, 0.114]
+    edges = (4 * grey[1:-1, 1:-1] - grey[:-2, 1:-1] - grey[2:, 1:-1]
+             - grey[1:-1, :-2] - grey[1:-1, 2:])
+    if edges.var() < _MIN_SHARPNESS:
+        raise HTTPException(422, "blurry_photo")
     x = (rgb / 127.5 - 1.0)[None, ...]
     it = _get_interpreter()
     it.set_tensor(it.get_input_details()[0]["index"], x)
