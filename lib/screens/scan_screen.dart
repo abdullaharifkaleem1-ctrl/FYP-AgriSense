@@ -68,6 +68,7 @@ class _ScanScreenState extends State<ScanScreen> with TickerProviderStateMixin {
   Future<void> _pick(ImageSource source) async {
     if (_busy || !await _ensureConsent()) return;
     try {
+      // SPRINT2-2: take a photo with the camera or pick one from the gallery.
       final image = await _picker.pickImage(
         source: source,
         imageQuality: 85,
