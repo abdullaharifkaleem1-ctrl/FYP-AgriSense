@@ -78,8 +78,8 @@ class FreshnessClassifier {
   static const _modelAsset = 'assets/agrisense_freshness.tflite';
   static const _labels = ['Fresh', 'Semi-fresh', 'Rotten'];
 
-  // Same tuning as the Colab demo. Set to 1.0 to turn it off.
-  static const _rottenBoost = 3.0;
+  // Extra weight for 'Rotten'. Off since the model was retrained.
+  static const _rottenBoost = 1.0;
 
   // Produce identification model (5 classes). Class names, one per line, in
   // the same order as the model's outputs, live in the labels file.

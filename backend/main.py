@@ -322,7 +322,7 @@ def health():
 from fastapi import File, UploadFile
 
 _LABELS = ["Fresh", "Semi-fresh", "Rotten"]
-_ROTTEN_BOOST = 3.0  # same tuning as the on-device classifier
+_ROTTEN_BOOST = 1.0  # off since the model was retrained; same as the app
 _interp = None
 
 
