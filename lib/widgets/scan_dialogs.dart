@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' hide Text;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/storage_tips.dart';
 import '../data/produce_data.dart';
 import '../services/freshness_classifier.dart';
 import '../theme.dart';
@@ -581,6 +582,26 @@ class _DetectedRow extends StatelessWidget {
             sure ? r.produceLabel! : 'Not sure what this is',
             style: AppText.display(sure ? 26 : 18),
           ),
+          if (sure && storageTips[r.produceLabel] != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.kitchen_outlined,
+                  size: 16,
+                  color: AppColors.mint,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    storageTips[r.produceLabel]!,
+                    style: AppText.body(12.5),
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (others.isNotEmpty) ...[
             const SizedBox(height: 10),
             Wrap(
