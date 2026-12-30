@@ -9,6 +9,7 @@ import '../utils.dart';
 import '../widgets/glass.dart';
 import '../widgets/scan_dialogs.dart' show matchProduce;
 import 'details_screen.dart';
+import 'timeline_screen.dart';
 
 /// Past scans, saved on this device.
 class HistoryScreen extends StatefulWidget {
@@ -107,10 +108,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       title: 'Scan History',
                       trailing: items.isEmpty
                           ? null
-                          : GlassIconButton(
-                              Icons.delete_sweep_outlined,
-                              color: AppColors.coral,
-                              onTap: _clear,
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GlassIconButton(
+                                  Icons.timeline_rounded,
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const TimelineScreen(),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                GlassIconButton(
+                                  Icons.delete_sweep_outlined,
+                                  color: AppColors.coral,
+                                  onTap: _clear,
+                                ),
+                              ],
                             ),
                     ),
                   );

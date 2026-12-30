@@ -25,6 +25,12 @@ String tr(String s) {
 }
 
 const _ur = <String, String>{
+  'Comparison Timeline': 'موازنہ ٹائم لائن',
+  'No scans to compare yet.': 'موازنے کے لیے ابھی کوئی اسکین نہیں۔',
+  'First scan': 'پہلا اسکین',
+  'Less fresh than before': 'پہلے سے کم تازہ',
+  'Fresher than before': 'پہلے سے زیادہ تازہ',
+  'Same as before': 'پہلے جیسا',
   'Delete': 'حذف کریں',
   'Delete this scan?': 'یہ اسکین حذف کریں؟',
   'It will be removed from your history.': 'یہ آپ کی ہسٹری سے ہٹا دیا جائے گا۔',
