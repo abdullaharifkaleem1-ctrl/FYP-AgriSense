@@ -42,6 +42,7 @@ Float32List _prepare(String path) {
   final oriented = img.bakeOrientation(decoded);
   final resized = img.copyResize(oriented, width: _size, height: _size);
   _checkPhoto(resized);
+  _checkSharpness(resized);
   final out = Float32List(_size * _size * 3);
   var i = 0;
   for (var y = 0; y < _size; y++) {
@@ -71,6 +72,32 @@ void _checkPhoto(img.Image im) {
   final mean = sum / n;
   final variance = sumSq / n - mean * mean;
   if (lit / n < 0.10 || variance < 100) throw NotProduceException();
+}
+
+/// Rejects blurred photos. A sharp photo has strong differences between
+/// neighbouring pixels; blur smooths them out. The score is the variance of
+/// the Laplacian of the grey image.
+void _checkSharpness(img.Image im) {
+  final w = im.width;
+  final h = im.height;
+  final grey = Float64List(w * h);
+  for (final p in im) {
+    grey[p.y * w + p.x] = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
+  }
+  var sum = 0.0;
+  var sumSq = 0.0;
+  for (var y = 1; y < h - 1; y++) {
+    for (var x = 1; x < w - 1; x++) {
+      final i = y * w + x;
+      final edge =
+          4 * grey[i] - grey[i - 1] - grey[i + 1] - grey[i - w] - grey[i + w];
+      sum += edge;
+      sumSq += edge * edge;
+    }
+  }
+  final n = (w - 2) * (h - 2);
+  final mean = sum / n;
+  if (sumSq / n - mean * mean < minSharpness) throw BlurryPhotoException();
 }
 
 /// Runs the AgriSense freshness model on the phone (no server needed).

@@ -90,6 +90,10 @@ class _ScanScreenState extends State<ScanScreen> with TickerProviderStateMixin {
       // Saved in the background so the result appears straight away.
       ScanHistory.instance.add(result, path);
       await _showResult(result, path);
+    } on BlurryPhotoException {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      showMsg(context, tr(blurryPhotoMessage));
     } on NotProduceException {
       if (!mounted) return;
       setState(() => _busy = false);
